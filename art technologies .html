@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Art Technologies</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; margin: 0; }
+    .font-display { font-family: 'Poppins', sans-serif; font-weight: 700; }
+    .sidebar-link { transition: all 0.2s ease; }
+    .sidebar-link:hover, .sidebar-link.active { background: rgba(255,255,255,0.15); }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(34,197,94,0.15); }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .toast { animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+    @keyframes slideOut { from { transform: translateX(0); opacity:1; } to { transform: translateX(100%); opacity:0; } }
+    input, select, textarea { font-family: 'Poppins', sans-serif; }
+    .confirm-overlay { animation: fadeInOverlay 0.2s ease; }
+    @keyframes fadeInOverlay { from { opacity:0; } to { opacity:1; } }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 3px; }
+    .star-rating { display: flex; gap: 4px; }
+    .star { cursor: pointer; transition: color 0.2s; color: #ddd; font-size: 20px; }
+    .star.active { color: #fbbf24; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="flex h-full w-full overflow-hidden" style="background:#f8fafc;"><!-- Sidebar -->
+   <aside id="sidebar" class="w-64 flex-shrink-0 flex flex-col" style="background:linear-gradient(180deg,#22c55e 0%,#16a34a 100%);color:#fff;">
+    <div class="p-6 border-b border-white/20">
+     <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl" style="background:rgba(255,255,255,0.2);">
+       💻
+      </div>
+      <div>
+       <h1 id="sidebar-company-name" class="font-display text-white text-lg font-bold">Smart Art</h1>
+       <p class="text-green-100 text-xs mt-0.5">Tech Management</p>
+      </div>
+     </div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="nav-links"><button onclick="switchTab('dashboard')" data-tab="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="layout-dashboard" style="width:18px;height:18px;"></i> Dashboard </button> <button onclick="switchTab('sales')" data-tab="sales" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="shopping-cart" style="width:18px;height:18px;"></i> Sales </button> <button onclick="switchTab('services')" data-tab="services" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="wrench" style="width:18px;height:18px;"></i> Services </button> <button onclick="switchTab('inventory')" data-tab="inventory" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="box" style="width:18px;height:18px;"></i> Inventory </button> <button onclick="switchTab('customers')" data-tab="customers" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="users" style="width:18px;height:18px;"></i> Customers </button> <button onclick="switchTab('employees')" data-tab="employees" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="briefcase" style="width:18px;height:18px;"></i> Employees </button> <button onclick="switchTab('reviews')" data-tab="reviews" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="star" style="width:18px;height:18px;"></i> Reviews </button> <button onclick="switchTab('finances')" data-tab="finances" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/90 text-sm font-medium hover:text-white"> <i data-lucide="trending-up" style="width:18px;height:18px;"></i> Finances </button>
+    </nav>
+    <div class="p-4 border-t border-white/20 space-y-2">
+     <div class="flex items-center gap-2 text-green-100 text-xs"><i data-lucide="cpu" style="width:14px;height:14px;"></i> <span>System v2.0</span>
+     </div>
+    </div>
+   </aside><button id="mobile-toggle" onclick="toggleSidebar()" class="fixed top-3 left-3 z-50 p-2 rounded-lg text-white hidden" style="background:#22c55e;"> <i data-lucide="menu" style="width:20px;height:20px;"></i> </button> <!-- Main Content -->
+   <main class="flex-1 overflow-auto p-6 md:p-8"><!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content fade-in">
+     <div class="mb-8">
+      <h2 id="welcome-msg" class="font-display text-3xl md:text-4xl font-bold" style="color:#22c55e;">Welcome to Smart Art Technologies</h2>
+      <p class="text-sm mt-2" style="color:#7a7062;">Your ICT management dashboard</p>
+     </div>
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="card-hover rounded-2xl p-4" style="background:#fff;border:2px solid #e0fce8;">
+       <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:#f0fdf4;">
+         💰
+        </div><span class="text-xs font-bold px-2 py-1 rounded-full" style="background:#d1fae5;color:#065f46;">+12%</span>
+       </div>
+       <p class="text-xs font-medium" style="color:#7a7062;">Total Sales</p>
+       <p class="text-2xl font-bold mt-2" style="color:#22c55e;" id="stat-sales">$0</p>
+      </div>
+      <div class="card-hover rounded-2xl p-4" style="background:#fff;border:2px solid #e0fce8;">
+       <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:#f0fdf4;">
+         📦
+        </div>
+       </div>
+       <p class="text-xs font-medium" style="color:#7a7062;">Products in Stock</p>
+       <p class="text-2xl font-bold mt-2" style="color:#22c55e;" id="stat-inventory">0</p>
+      </div>
+      <div class="card-hover rounded-2xl p-4" style="background:#fff;border:2px solid #e0fce8;">
+       <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:#f0fdf4;">
+         👥
+        </div>
+       </div>
+       <p class="text-xs font-medium" style="color:#7a7062;">Customers</p>
+       <p class="text-2xl font-bold mt-2" style="color:#22c55e;" id="stat-customers">0</p>
+      </div>
+      <div class="card-hover rounded-2xl p-4" style="background:#fff;border:2px solid #e0fce8;">
+       <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:#f0fdf4;">
+         👨‍💼
+        </div>
+       </div>
+       <p class="text-xs font-medium" style="color:#7a7062;">Employees</p>
+       <p class="text-2xl font-bold mt-2" style="color:#22c55e;" id="stat-employees">0</p>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="rounded-2xl p-6" style="background:#fff;border:2px solid #e0fce8;">
+       <h3 class="font-bold text-lg mb-4" style="color:#22c55e;">Recent Services</h3>
+       <div id="recent-services" class="space-y-3">
+        <p class="text-sm text-center py-8" style="color:#7a7062;">No services yet.</p>
+       </div>
+      </div>
+      <div class="rounded-2xl p-6" style="background:#fff;border:2px solid #e0fce8;">
+       <h3 class="font-bold text-lg mb-4" style="color:#22c55e;">Recent Reviews</h3>
+       <div id="recent-reviews" class="space-y-3">
+        <p class="text-sm text-center py-8" style="color:#7a7062;">No reviews yet.</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- SALES -->
+    <section id="tab-sales" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Sales Management</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Record product sales transactions</p>
+      </div><button onclick="toggleForm('sales-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#22c55e;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> New Sale </button>
+     </div>
+     <div id="sales-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#22c55e;">Record Sale</h3>
+      <form onsubmit="handleSaleSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Customer Name</label> <input id="sale-customer" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Customer name">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Product</label> <select id="sale-product" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option value="">Select product</option> <option>Laptop</option> <option>Desktop PC</option> <option>Router/WiFi Device</option> <option>Printer</option> <option>Monitor</option> <option>Keyboard &amp; Mouse</option> <option>USB Cable</option> <option>Network Cable</option> </select>
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Quantity</label> <input id="sale-qty" type="number" min="1" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="e.g. 1">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Unit Price ($)</label> <input id="sale-price" type="number" min="0" step="0.01" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="e.g. 999.99">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Payment Method</label> <select id="sale-payment" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option>Cash</option> <option>Card</option> <option>Bank Transfer</option> <option>Mobile Money</option> </select>
+       </div>
+       <div class="md:col-span-2"><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Notes (optional)</label> <input id="sale-notes" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Additional details...">
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="sale-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#22c55e;">Save Sale</button> <button type="button" onclick="toggleForm('sales-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="sales-list" class="space-y-3">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No sales recorded yet.</p>
+     </div>
+    </section><!-- SERVICES -->
+    <section id="tab-services" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Services Offered</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Manage ICT services</p>
+      </div><button onclick="toggleForm('service-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#22c55e;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Record Service </button>
+     </div>
+     <div id="service-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#22c55e;">Record Service</h3>
+      <form onsubmit="handleServiceSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Customer Name</label> <input id="service-customer" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Customer name">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Service Type</label> <select id="service-type" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option value="">Select service</option> <option>Computer Maintenance</option> <option>WiFi Connection Setup</option> <option>Website Creation</option> <option>Graphic Design</option> <option>Network Setup</option> <option>Data Recovery</option> <option>Hardware Installation</option> </select>
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Service Cost ($)</label> <input id="service-cost" type="number" min="0" step="0.01" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="e.g. 150.00">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Status</label> <select id="service-status" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option>In Progress</option> <option>Completed</option> <option>Pending</option> </select>
+       </div>
+       <div class="md:col-span-2"><label class="block text-xs font-semibold mb-2" style="color:#22c55e;">Description</label> <input id="service-desc" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Service details...">
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="service-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#22c55e;">Save Service</button> <button type="button" onclick="toggleForm('service-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="services-list" class="space-y-3">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No services recorded yet.</p>
+     </div>
+    </section><!-- INVENTORY -->
+    <section id="tab-inventory" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Inventory Management</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Track tech products stock</p>
+      </div><button onclick="toggleForm('inventory-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#3b82f6;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Stock </button>
+     </div>
+     <div id="inventory-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#3b82f6;">Add Inventory</h3>
+      <form onsubmit="handleInventorySubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#3b82f6;">Product Name</label> <input id="inv-product" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="e.g. Laptop Dell">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#3b82f6;">Quantity</label> <input id="inv-qty" type="number" min="0" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Stock quantity">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#3b82f6;">Cost Price ($)</label> <input id="inv-cost" type="number" min="0" step="0.01" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Cost per unit">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#3b82f6;">Selling Price ($)</label> <input id="inv-sell" type="number" min="0" step="0.01" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Selling price">
+       </div>
+       <div class="md:col-span-2"><label class="block text-xs font-semibold mb-2" style="color:#3b82f6;">Notes</label> <input id="inv-notes" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Serial number, batch, etc...">
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="inv-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#3b82f6;">Add to Inventory</button> <button type="button" onclick="toggleForm('inventory-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="inventory-list" class="space-y-3">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No inventory records yet.</p>
+     </div>
+    </section><!-- CUSTOMERS -->
+    <section id="tab-customers" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Customer Management</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Manage customer information</p>
+      </div><button onclick="toggleForm('customer-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#a855f7;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Customer </button>
+     </div>
+     <div id="customer-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#a855f7;">Add Customer</h3>
+      <form onsubmit="handleCustomerSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#a855f7;">Full Name</label> <input id="cust-name" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Customer name">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#a855f7;">Phone Number</label> <input id="cust-phone" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="+1 234 567 8900">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#a855f7;">Email</label> <input id="cust-email" type="email" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="email@example.com">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#a855f7;">Address</label> <input id="cust-address" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Street address">
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="cust-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#a855f7;">Save Customer</button> <button type="button" onclick="toggleForm('customer-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="customers-list" class="space-y-3">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No customers registered yet.</p>
+     </div>
+    </section><!-- EMPLOYEES -->
+    <section id="tab-employees" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Employee Management</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Manage team members</p>
+      </div><button onclick="toggleForm('employee-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#ec4899;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Employee </button>
+     </div>
+     <div id="employee-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#ec4899;">Add Employee</h3>
+      <form onsubmit="handleEmployeeSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#ec4899;">Full Name</label> <input id="emp-name" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Employee name">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#ec4899;">Position</label> <select id="emp-position" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option value="">Select position</option> <option>Admin</option> <option>Managing Director</option> <option>Technician</option> <option>Web Developer</option> <option>Graphic Designer</option> <option>Network Engineer</option> <option>Support Staff</option> </select>
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#ec4899;">Email</label> <input id="emp-email" type="email" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="email@smartart.com">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#ec4899;">Phone Number</label> <input id="emp-phone" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="+1 234 567 8900">
+       </div>
+       <div class="md:col-span-2"><label class="block text-xs font-semibold mb-2" style="color:#ec4899;">Address</label> <input id="emp-address" class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Home address">
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="emp-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#ec4899;">Save Employee</button> <button type="button" onclick="toggleForm('employee-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="employees-list" class="space-y-3">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No employees registered yet.</p>
+     </div>
+    </section><!-- REVIEWS -->
+    <section id="tab-reviews" class="tab-content hidden fade-in">
+     <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div>
+       <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Customer Reviews</h2>
+       <p class="text-sm mt-1" style="color:#7a7062;">Manage customer feedback</p>
+      </div><button onclick="toggleForm('review-form')" class="flex items-center gap-2 px-5 py-3 rounded-xl text-white text-sm font-bold transition" style="background:#f59e0b;"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Review </button>
+     </div>
+     <div id="review-form" class="hidden mb-6 rounded-2xl p-6 fade-in" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold mb-4 text-lg" style="color:#f59e0b;">Add Review</h3>
+      <form onsubmit="handleReviewSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-xs font-semibold mb-2" style="color:#f59e0b;">Customer Name</label> <input id="review-customer" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;" placeholder="Customer name">
+       </div>
+       <div><label class="block text-xs font-semibold mb-2" style="color:#f59e0b;">Rating (1-5)</label> <select id="review-rating" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;"> <option value="">Select rating</option> <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent</option> <option value="4">⭐⭐⭐⭐ 4 Stars - Very Good</option> <option value="3">⭐⭐⭐ 3 Stars - Good</option> <option value="2">⭐⭐ 2 Stars - Fair</option> <option value="1">⭐ 1 Star - Poor</option> </select>
+       </div>
+       <div class="md:col-span-2"><label class="block text-xs font-semibold mb-2" style="color:#f59e0b;">Review Text</label> <textarea id="review-text" required class="w-full px-4 py-2.5 rounded-lg text-sm" style="border:2px solid #e5e7eb;background:#f9fafb;color:#1f2937;min-height:80px;" placeholder="Write your review..."></textarea>
+       </div>
+       <div class="md:col-span-2 flex gap-3"><button type="submit" id="review-btn" class="px-6 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#f59e0b;">Save Review</button> <button type="button" onclick="toggleForm('review-form')" class="px-6 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+       </div>
+      </form>
+     </div>
+     <div id="reviews-list" class="space-y-4">
+      <p class="text-sm text-center py-8" style="color:#7a7062;">No reviews yet.</p>
+     </div>
+    </section><!-- FINANCES -->
+    <section id="tab-finances" class="tab-content hidden fade-in">
+     <div class="mb-6">
+      <h2 class="font-display text-2xl font-bold" style="color:#22c55e;">Financial Report</h2>
+      <p class="text-sm mt-1" style="color:#7a7062;">Revenue, costs, and profit analysis</p>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="rounded-2xl p-6" style="background:#f0fdf4;border:2px solid #dcfce7;">
+       <p class="text-xs font-semibold" style="color:#22c55e;">Total Revenue</p>
+       <p class="text-3xl font-bold mt-3" style="color:#22c55e;" id="fin-revenue">$0</p>
+      </div>
+      <div class="rounded-2xl p-6" style="background:#fef3c7;border:2px solid #fde68a;">
+       <p class="text-xs font-semibold" style="color:#f59e0b;">Total Cost</p>
+       <p class="text-3xl font-bold mt-3" style="color:#f59e0b;" id="fin-cost">$0</p>
+      </div>
+      <div class="rounded-2xl p-6" style="background:#fce4ec;border:2px solid #f8bbd0;">
+       <p class="text-xs font-semibold" style="color:#ec4899;">Net Profit/Loss</p>
+       <p class="text-3xl font-bold mt-3" style="color:#ec4899;" id="fin-profit">$0</p>
+      </div>
+     </div>
+     <div class="rounded-2xl p-6" style="background:#fff;border:2px solid #e0fce8;">
+      <h3 class="font-bold text-lg mb-4" style="color:#22c55e;">Sales by Product</h3>
+      <div id="finance-breakdown" class="space-y-3">
+       <p class="text-sm text-center py-8" style="color:#7a7062;">No sales data yet.</p>
+      </div>
+     </div>
+    </section>
+   </main>
+  </div><!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div><!-- Delete Confirmation -->
+  <div id="confirm-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center confirm-overlay" style="background:rgba(0,0,0,0.5);">
+   <div class="rounded-2xl p-6 max-w-sm w-full mx-4" style="background:#fff;">
+    <h3 class="font-bold text-lg mb-2" style="color:#22c55e;">Delete Record?</h3>
+    <p class="text-sm mb-5" style="color:#7a7062;">This action cannot be undone.</p>
+    <div class="flex gap-3"><button id="confirm-delete-btn" class="flex-1 px-4 py-2.5 rounded-lg text-white text-sm font-bold transition" style="background:#ef4444;">Delete</button> <button onclick="hideConfirm()" class="flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold transition" style="background:#e5e7eb;color:#4b5563;">Cancel</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ====== STATE ======
+    let allData = [];
+    let currentTab = 'dashboard';
+    let pendingDeleteRecord = null;
+
+    const defaultConfig = {
+      company_name: 'Smart Art Technologies',
+      welcome_message: 'Welcome to Smart Art Technologies!',
+      admin_name: 'Toney',
+      managing_director: 'Dan',
+      primary_color: '#22c55e',
+      secondary_color: '#3b82f6',
+      font_family: 'Poppins',
+      font_size: 14
+    };
+
+    // ====== ELEMENT SDK ======
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        document.getElementById('sidebar-company-name').textContent = config.company_name || defaultConfig.company_name;
+        document.getElementById('welcome-msg').textContent = config.welcome_message || defaultConfig.welcome_message;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+          { get: () => config.secondary_color || defaultConfig.secondary_color, set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['company_name', config.company_name || defaultConfig.company_name],
+        ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+        ['admin_name', config.admin_name || defaultConfig.admin_name]
+      ])
+    });
+
+    // ====== DATA SDK ======
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        updateDashboard();
+        renderSalesList();
+        renderServicesList();
+        renderInventoryList();
+        renderCustomersList();
+        renderEmployeesList();
+        renderReviewsList();
+        updateFinancials();
+      }
+    };
+
+    (async () => {
+      const res = await window.dataSdk.init(dataHandler);
+      if (!res.isOk) showToast('Failed to connect to data storage', 'error');
+    })();
+
+
+
+    // ====== NAVIGATION ======
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('fade-in');
+      document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    function handleResize() {
+      const sb = document.getElementById('sidebar');
+      const mt = document.getElementById('mobile-toggle');
+      if (window.innerWidth < 768) {
+        sb.classList.add('hidden', 'fixed', 'inset-y-0', 'left-0', 'z-40');
+        mt.classList.remove('hidden');
+      } else {
+        sb.classList.remove('hidden', 'fixed', 'inset-y-0', 'left-0', 'z-40');
+        mt.classList.add('hidden');
+      }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // ====== UTILS ======
+    function toggleForm(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold shadow-lg';
+      t.style.background = type === 'success' ? '#22c55e' : '#ef4444';
+      t.style.color = '#fff';
+      t.innerHTML = `${type === 'success' ? '✓' : '✕'} ${msg}`;
+      container.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function esc(str) {
+      if (!str) return '';
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // ====== SALES ======
+    async function handleSaleSubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('sale-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const qty = parseFloat(document.getElementById('sale-qty').value);
+      const price = parseFloat(document.getElementById('sale-price').value);
+      const totalPrice = qty * price;
+
+      const record = {
+        type: 'sale',
+        product_name: document.getElementById('sale-product').value,
+        customer_name: document.getElementById('sale-customer').value,
+        quantity: qty,
+        unit_price: price,
+        total_price: totalPrice,
+        payment_method: document.getElementById('sale-payment').value,
+        status: 'completed',
+        date: new Date().toISOString(),
+        category: 'sales',
+        cost_price: 0,
+        profit_loss: 0,
+        service_name: '',
+        employee_name: '',
+        email: '',
+        phone: '',
+        address: '',
+        position: '',
+        rating: 0,
+        review_text: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Save Sale';
+      if (res.isOk) {
+        showToast('Sale recorded!');
+        e.target.reset();
+        toggleForm('sales-form');
+      } else {
+        showToast('Failed to save sale', 'error');
+      }
+    }
+
+    function renderSalesList() {
+      const sales = allData.filter(d => d.type === 'sale');
+      const container = document.getElementById('sales-list');
+      if (sales.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No sales recorded yet.</p>';
+        return;
+      }
+      const sorted = [...sales].sort((a, b) => new Date(b.date) - new Date(a.date));
+      container.innerHTML = '';
+      sorted.forEach(s => {
+        const d = new Date(s.date);
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4 flex items-center justify-between';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg flex-shrink-0" style="background:#f0fdf4;">🛍️</div>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate" style="color:#22c55e;">${esc(s.product_name)}</p>
+              <p class="text-xs" style="color:#7a7062;">${esc(s.customer_name)} · ${s.quantity} unit(s)</p>
+              <p class="text-xs" style="color:#7a7062;">${d.toLocaleDateString()}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 flex-shrink-0 ml-4">
+            <span class="text-sm font-bold" style="color:#22c55e;">$${Number(s.total_price).toFixed(2)}</span>
+            <button onclick="confirmDelete('${s.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70" style="color:#ef4444;">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== SERVICES ======
+    async function handleServiceSubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('service-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const record = {
+        type: 'service',
+        service_name: document.getElementById('service-type').value,
+        customer_name: document.getElementById('service-customer').value,
+        total_price: parseFloat(document.getElementById('service-cost').value),
+        status: document.getElementById('service-status').value,
+        date: new Date().toISOString(),
+        category: 'services',
+        quantity: 1,
+        unit_price: parseFloat(document.getElementById('service-cost').value),
+        cost_price: 0,
+        profit_loss: 0,
+        product_name: document.getElementById('service-desc').value,
+        payment_method: '',
+        employee_name: '',
+        email: '',
+        phone: '',
+        address: '',
+        position: '',
+        rating: 0,
+        review_text: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Save Service';
+      if (res.isOk) {
+        showToast('Service recorded!');
+        e.target.reset();
+        toggleForm('service-form');
+      } else {
+        showToast('Failed to save service', 'error');
+      }
+    }
+
+    function renderServicesList() {
+      const services = allData.filter(d => d.type === 'service');
+      const container = document.getElementById('services-list');
+      if (services.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No services recorded yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      services.forEach(s => {
+        const d = new Date(s.date);
+        const statusColors = { 'Completed': '#22c55e', 'In Progress': '#3b82f6', 'Pending': '#ef4444' };
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3 flex-1">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:#f0fdf4;">🔧</div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold" style="color:#22c55e;">${esc(s.service_name)}</p>
+                <p class="text-xs" style="color:#7a7062;">${esc(s.customer_name)}</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full" style="background:${statusColors[s.status]};color:#fff;">${s.status}</span>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <p class="text-xs" style="color:#7a7062;">${d.toLocaleDateString()}</p>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold" style="color:#22c55e;">$${Number(s.total_price).toFixed(2)}</span>
+              <button onclick="confirmDelete('${s.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70" style="color:#ef4444;">
+                <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+              </button>
+            </div>
+          </div>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== INVENTORY ======
+    async function handleInventorySubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('inv-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const qty = parseFloat(document.getElementById('inv-qty').value);
+      const cost = parseFloat(document.getElementById('inv-cost').value);
+      const sell = parseFloat(document.getElementById('inv-sell').value);
+      const totalCost = qty * cost;
+
+      const record = {
+        type: 'inventory',
+        product_name: document.getElementById('inv-product').value,
+        quantity: qty,
+        cost_price: cost,
+        unit_price: sell,
+        total_price: totalCost,
+        status: 'in_stock',
+        date: new Date().toISOString(),
+        category: 'inventory',
+        customer_name: '',
+        payment_method: '',
+        profit_loss: (sell - cost) * qty,
+        service_name: '',
+        employee_name: '',
+        email: '',
+        phone: '',
+        address: '',
+        position: '',
+        rating: 0,
+        review_text: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Add to Inventory';
+      if (res.isOk) {
+        showToast('Inventory added!');
+        e.target.reset();
+        toggleForm('inventory-form');
+      } else {
+        showToast('Failed to add inventory', 'error');
+      }
+    }
+
+    function renderInventoryList() {
+      const inv = allData.filter(d => d.type === 'inventory');
+      const container = document.getElementById('inventory-list');
+      if (inv.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No inventory records yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      inv.forEach(i => {
+        const margin = i.unit_price - i.cost_price;
+        const marginPercent = ((margin / i.cost_price) * 100).toFixed(1);
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4 flex items-center justify-between';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-center gap-3 flex-1">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:#f0fdf4;">📦</div>
+            <div>
+              <p class="text-sm font-semibold" style="color:#22c55e;">${esc(i.product_name)}</p>
+              <p class="text-xs" style="color:#7a7062;">Stock: ${i.quantity} · Cost: $${i.cost_price.toFixed(2)} → Sell: $${i.unit_price.toFixed(2)}</p>
+              <p class="text-xs mt-1 font-semibold" style="color:#3b82f6;">Margin: ${marginPercent}%</p>
+            </div>
+          </div>
+          <button onclick="confirmDelete('${i.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70 flex-shrink-0" style="color:#ef4444;">
+            <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+          </button>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== CUSTOMERS ======
+    async function handleCustomerSubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('cust-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const record = {
+        type: 'customer',
+        customer_name: document.getElementById('cust-name').value,
+        phone: document.getElementById('cust-phone').value,
+        email: document.getElementById('cust-email').value,
+        address: document.getElementById('cust-address').value,
+        date: new Date().toISOString(),
+        category: 'customers',
+        quantity: 0,
+        unit_price: 0,
+        total_price: 0,
+        status: 'active',
+        cost_price: 0,
+        payment_method: '',
+        product_name: '',
+        profit_loss: 0,
+        service_name: '',
+        employee_name: '',
+        position: '',
+        rating: 0,
+        review_text: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Save Customer';
+      if (res.isOk) {
+        showToast('Customer added!');
+        e.target.reset();
+        toggleForm('customer-form');
+      } else {
+        showToast('Failed to add customer', 'error');
+      }
+    }
+
+    function renderCustomersList() {
+      const custs = allData.filter(d => d.type === 'customer');
+      const container = document.getElementById('customers-list');
+      if (custs.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No customers registered yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      custs.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:#f0fdf4;">👤</div>
+              <div>
+                <p class="text-sm font-semibold" style="color:#22c55e;">${esc(c.customer_name)}</p>
+                <p class="text-xs" style="color:#7a7062;">Customer</p>
+              </div>
+            </div>
+            <button onclick="confirmDelete('${c.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70" style="color:#ef4444;">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+          <div class="text-xs space-y-1" style="color:#7a7062;">
+            <p>📞 ${esc(c.phone)}</p>
+            <p>📧 ${esc(c.email)}</p>
+            <p>📍 ${esc(c.address)}</p>
+          </div>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== EMPLOYEES ======
+    async function handleEmployeeSubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('emp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const record = {
+        type: 'employee',
+        employee_name: document.getElementById('emp-name').value,
+        position: document.getElementById('emp-position').value,
+        email: document.getElementById('emp-email').value,
+        phone: document.getElementById('emp-phone').value,
+        address: document.getElementById('emp-address').value,
+        date: new Date().toISOString(),
+        category: 'employees',
+        quantity: 0,
+        unit_price: 0,
+        total_price: 0,
+        status: 'active',
+        cost_price: 0,
+        payment_method: '',
+        product_name: '',
+        profit_loss: 0,
+        customer_name: '',
+        service_name: '',
+        rating: 0,
+        review_text: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Save Employee';
+      if (res.isOk) {
+        showToast('Employee added!');
+        e.target.reset();
+        toggleForm('employee-form');
+      } else {
+        showToast('Failed to add employee', 'error');
+      }
+    }
+
+    function renderEmployeesList() {
+      const emps = allData.filter(d => d.type === 'employee');
+      const container = document.getElementById('employees-list');
+      if (emps.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No employees registered yet.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      emps.forEach(emp => {
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:#fce4ec;">👨‍💼</div>
+              <div>
+                <p class="text-sm font-semibold" style="color:#ec4899;">${esc(emp.employee_name)}</p>
+                <p class="text-xs font-semibold" style="color:#7a7062;">${esc(emp.position)}</p>
+              </div>
+            </div>
+            <button onclick="confirmDelete('${emp.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70" style="color:#ef4444;">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+          <div class="text-xs space-y-1" style="color:#7a7062;">
+            <p>📧 ${esc(emp.email)}</p>
+            <p>📞 ${esc(emp.phone)}</p>
+            <p>📍 ${esc(emp.address)}</p>
+          </div>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== REVIEWS ======
+    async function handleReviewSubmit(e) {
+      e.preventDefault();
+      if (allData.length >= 999) { showToast('Record limit reached (999).', 'error'); return; }
+      const btn = document.getElementById('review-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const record = {
+        type: 'review',
+        customer_name: document.getElementById('review-customer').value,
+        rating: parseInt(document.getElementById('review-rating').value),
+        review_text: document.getElementById('review-text').value,
+        date: new Date().toISOString(),
+        category: 'reviews',
+        quantity: 0,
+        unit_price: 0,
+        total_price: 0,
+        status: 'published',
+        cost_price: 0,
+        payment_method: '',
+        product_name: '',
+        profit_loss: 0,
+        service_name: '',
+        employee_name: '',
+        email: '',
+        phone: '',
+        address: '',
+        position: ''
+      };
+
+      const res = await window.dataSdk.create(record);
+      btn.disabled = false;
+      btn.textContent = 'Save Review';
+      if (res.isOk) {
+        showToast('Review added!');
+        e.target.reset();
+        toggleForm('review-form');
+      } else {
+        showToast('Failed to add review', 'error');
+      }
+    }
+
+    function renderReviewsList() {
+      const reviews = allData.filter(d => d.type === 'review');
+      const container = document.getElementById('reviews-list');
+      if (reviews.length === 0) {
+        container.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No reviews yet.</p>';
+        return;
+      }
+      const sorted = [...reviews].sort((a, b) => new Date(b.date) - new Date(a.date));
+      container.innerHTML = '';
+      sorted.forEach(r => {
+        const d = new Date(r.date);
+        const stars = '⭐'.repeat(r.rating);
+        const el = document.createElement('div');
+        el.className = 'card-hover rounded-2xl p-4';
+        el.style.cssText = 'background:#fff;border:2px solid #e0fce8;';
+        el.innerHTML = `
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <p class="text-sm font-semibold" style="color:#22c55e;">${esc(r.customer_name)}</p>
+              <p class="text-lg mt-1">${stars}</p>
+            </div>
+            <button onclick="confirmDelete('${r.__backendId}')" class="p-1.5 rounded-lg hover:opacity-70" style="color:#ef4444;">
+              <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+          <p class="text-sm mt-3" style="color:#4b5563;">${esc(r.review_text)}</p>
+          <p class="text-xs mt-3" style="color:#7a7062;">${d.toLocaleDateString()}</p>`;
+        container.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ====== DASHBOARD ======
+    function updateDashboard() {
+      const sales = allData.filter(d => d.type === 'sale');
+      const inv = allData.filter(d => d.type === 'inventory');
+      const custs = allData.filter(d => d.type === 'customer');
+      const emps = allData.filter(d => d.type === 'employee');
+      const reviews = allData.filter(d => d.type === 'review');
+
+      const totalSales = sales.reduce((s, r) => s + (Number(r.total_price) || 0), 0);
+      const totalCost = inv.reduce((s, r) => s + (Number(r.total_price) || 0), 0);
+
+      document.getElementById('stat-sales').textContent = '$' + totalSales.toFixed(2);
+      document.getElementById('stat-inventory').textContent = inv.length;
+      document.getElementById('stat-customers').textContent = custs.length;
+      document.getElementById('stat-employees').textContent = emps.length;
+
+      // Recent Services
+      const recentServices = [...allData.filter(d => d.type === 'service')].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+      const rs = document.getElementById('recent-services');
+      if (recentServices.length === 0) {
+        rs.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No services yet.</p>';
+      } else {
+        rs.innerHTML = '';
+        recentServices.forEach(s => {
+          const d = new Date(s.date);
+          const div = document.createElement('div');
+          div.className = 'p-3 rounded-lg' ;
+          div.style.background = '#f0fdf4';
+          div.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold" style="color:#22c55e;">${esc(s.service_name)}</p>
+                <p class="text-xs" style="color:#7a7062;">${esc(s.customer_name)}</p>
+              </div>
+              <span class="text-xs font-bold" style="color:#22c55e;">$${Number(s.total_price).toFixed(2)}</span>
+            </div>`;
+          rs.appendChild(div);
+        });
+      }
+
+      // Recent Reviews
+      const recentReviews = [...reviews].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+      const rr = document.getElementById('recent-reviews');
+      if (recentReviews.length === 0) {
+        rr.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No reviews yet.</p>';
+      } else {
+        rr.innerHTML = '';
+        recentReviews.forEach(rev => {
+          const stars = '⭐'.repeat(rev.rating);
+          const div = document.createElement('div');
+          div.className = 'p-3 rounded-lg';
+          div.style.background = '#fef3c7';
+          div.innerHTML = `
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-xs font-semibold" style="color:#f59e0b;">${esc(rev.customer_name)}</p>
+              <span>${stars}</span>
+            </div>
+            <p class="text-xs" style="color:#4b5563;">${esc(rev.review_text.substring(0, 60))}...</p>`;
+          rr.appendChild(div);
+        });
+      }
+    }
+
+    // ====== FINANCIALS ======
+    function updateFinancials() {
+      const sales = allData.filter(d => d.type === 'sale');
+      const services = allData.filter(d => d.type === 'service');
+      const inv = allData.filter(d => d.type === 'inventory');
+
+      const totalRevenue = sales.reduce((s, r) => s + (Number(r.total_price) || 0), 0) + services.reduce((s, r) => s + (Number(r.total_price) || 0), 0);
+      const totalCost = inv.reduce((s, r) => s + (Number(r.total_price) || 0), 0);
+      const netProfit = totalRevenue - totalCost;
+
+      document.getElementById('fin-revenue').textContent = '$' + totalRevenue.toFixed(2);
+      document.getElementById('fin-cost').textContent = '$' + totalCost.toFixed(2);
+      document.getElementById('fin-profit').textContent = '$' + netProfit.toFixed(2);
+
+      const breakdown = document.getElementById('finance-breakdown');
+      const productSales = {};
+      sales.forEach(s => {
+        productSales[s.product_name] = (productSales[s.product_name] || 0) + s.total_price;
+      });
+
+      if (Object.keys(productSales).length === 0) {
+        breakdown.innerHTML = '<p class="text-sm text-center py-8" style="color:#7a7062;">No sales data yet.</p>';
+        return;
+      }
+
+      breakdown.innerHTML = '';
+      Object.entries(productSales).forEach(([product, amount]) => {
+        const el = document.createElement('div');
+        el.className = 'flex items-center justify-between p-3 rounded-lg';
+        el.style.background = '#f0fdf4';
+        el.innerHTML = `
+          <span style="color:#22c55e;" class="text-sm font-semibold">${esc(product)}</span>
+          <span style="color:#22c55e;" class="text-sm font-bold">$${Number(amount).toFixed(2)}</span>`;
+        breakdown.appendChild(el);
+      });
+    }
+
+    // ====== DELETE ======
+    function confirmDelete(id) {
+      pendingDeleteRecord = allData.find(d => d.__backendId === id);
+      if (!pendingDeleteRecord) return;
+      document.getElementById('confirm-overlay').classList.remove('hidden');
+      document.getElementById('confirm-delete-btn').onclick = async () => {
+        document.getElementById('confirm-delete-btn').textContent = 'Deleting...';
+        document.getElementById('confirm-delete-btn').disabled = true;
+        const res = await window.dataSdk.delete(pendingDeleteRecord);
+        document.getElementById('confirm-delete-btn').textContent = 'Delete';
+        document.getElementById('confirm-delete-btn').disabled = false;
+        hideConfirm();
+        if (res.isOk) showToast('Record deleted');
+        else showToast('Failed to delete', 'error');
+      };
+    }
+
+    function hideConfirm() {
+      document.getElementById('confirm-overlay').classList.add('hidden');
+      pendingDeleteRecord = null;
+    }
+
+    // ====== INIT ======
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9deb2190c7d2b0fd',t:'MTc3MzkwOTE5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
